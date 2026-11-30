@@ -214,7 +214,7 @@ const ACT = {
     catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code || '')) UI.err = authMsg(e); }
     UI.busy = false; render();
   },
-  consentReset: () => { if (window.SSPixel) SSPixel.reset(); },
+  consentReset: () => { if (window.SSPixel) { SSPixel.toggle(); render(); } },
   signOut: async () => { DEV.clubId = null; DEV.joins = []; persistLocal(); if (CLOUD) await CLOUD.signOut(); toast('Đã đăng xuất.'); },
   demo: async () => { window.SSPixel && SSPixel.track('ViewContent', { content_name: 'demo' }); const c = await seedDemo(); toast('Đang chơi thử hội mẫu: bạn là quản trị, đóng vai Minh Quân. Dữ liệu không được lưu.'); openClub(c.id); },
   exitDemo: () => { DEMO = null; DEV.clubId = null; persistLocal(); goHomeOrWelcome(); },
