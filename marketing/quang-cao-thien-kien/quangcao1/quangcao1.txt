@@ -1,0 +1,36 @@
+QUẢNG CÁO 1: Khoản lỗ không ai thấy
+==================================================
+Định dạng: BĂNG CHUYỀN (Carousel) 4 thẻ, hoặc bài nhiều ảnh. Ảnh dọc 1080 × 1350, đăng theo thứ tự anhquangcao1.1 → 1.4
+(Chạy ảnh đơn: dùng anhquangcao1.1)
+
+VĂN BẢN CHÍNH (Primary text):
+Mỗi buổi chỉ hụt 20 nghìn. Nghe thì nhỏ.
+Nhưng 12 buổi một tháng, 12 tháng một năm: gần 2,9 triệu trưởng nhóm có thể phải tự bỏ túi bù. ⚠️
+
+20K đó biến mất thế nào?
+❌ Có người quên chuyển, rồi quên luôn
+❌ Tính nhẩm sai, chuyển thiếu vài nghìn
+❌ Nội dung "ck", không biết của ai
+❌ Ngại nhắc nợ, đành tự bù
+
+Sport Share chặn từng đồng thất thoát:
+✅ Thấy rõ ai còn nợ, nợ khoản nào
+✅ Mỗi người một mã VietQR đúng số tiền, đúng nội dung
+✅ Chuyển xong bấm "Tôi đã chuyển khoản", trưởng nhóm 1 chạm gạch nợ
+
+🎁 Miễn phí 100%, không cần tải app. Đừng để hụt thêm buổi nào nữa 👇
+
+TIÊU ĐỀ (Headline, nhập cả 3 để Meta tự thử):
+  1. Hụt 20K mỗi buổi = gần 2,9 triệu/năm  (36 ký tự)
+  2. Khoản lỗ trưởng nhóm không ai thấy  (34 ký tự)
+  3. Đừng tự bỏ túi bù tiền sân nữa  (30 ký tự)
+
+MÔ TẢ (Description):
+  • Miễn phí · VietQR · Công nợ rõ ràng
+
+NÚT KÊU GỌI: Tìm hiểu thêm (Learn more)
+
+ĐƯỜNG LINK (Website URL):
+https://sportshare.pro.vn/?utm_source=facebook&utm_medium=paid&utm_campaign=thien-kien-tien-hut&utm_content=tk1
+
+TÊN HIỂN THỊ LINK: sportshare.pro.vn
