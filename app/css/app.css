@@ -308,3 +308,14 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .fbbox .feed{border-top:1px solid var(--line);padding:10px 16px 14px;font-size:13px;color:var(--ink-3);font-weight:600;text-align:center}
 .fbbox .feed a{color:#1877F2;font-weight:700}.fbbox .feed button{background:none;border:0;color:#1877F2;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:4px}
 .fbbox iframe{display:block;width:100%;height:520px;border:0;margin:0 auto;background:#fff}
+
+/* hướng dẫn từng bước */
+.prog{width:64px;height:6px;border-radius:9px;background:var(--line);overflow:hidden;flex:none}.prog i{display:block;height:100%;background:var(--brand)}
+.item.setup{align-items:flex-start}.item.setup .tx{display:flex;flex-direction:column;gap:2px}
+.sn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--line);color:var(--ink-2)}
+.sn.ok{background:var(--ok-soft);color:var(--ok)}.item.setup.now .sn{background:var(--brand);color:#fff}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.steps span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--ink-2);text-align:center}
+.steps i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;background:var(--line)}
+.steps .ok i{background:var(--ok-soft);color:var(--ok)}.steps .now{color:inherit;font-weight:700}.steps .now i{background:var(--brand);color:#fff}
+.item.setup .tx b{white-space:normal}

@@ -134,17 +134,17 @@ function vWelcome() {
     <div class="sportstrip" aria-hidden="true">${Object.values(SPORTS).slice(0, 8).map(s => `<span>${s.ic}</span>`).join('')}</div>
   </section>
   ${inAppNote()}
-  ${guideLink()}
   ${pj}
   ${localClubs().length ? `<div class="note warn">📱 Máy này có <b>${localClubs().length} hội</b> từ bản cũ (${localClubs().map(c => esc(c.name)).join(', ')}). <b>Đăng nhập</b> để đưa lên đám mây, giữ nguyên lịch sử và công nợ.</div>` : ''}
   ${CLOUD ? `<section class="card stack">
-    <div class="stack" style="gap:2px"><h1 class="h2 disp">Đăng nhập</h1><p class="tiny muted b">Mỗi người một tài khoản. Bạn có thể là hội viên hội này, quản trị hội khác. Dữ liệu lưu an toàn trên đám mây, đổi điện thoại không mất.</p></div>
+    <div class="stack" style="gap:2px"><h1 class="h2 disp">Bắt đầu miễn phí</h1><p class="tiny muted b">Lần đầu dùng? Bấm <b>Tiếp tục với Google</b> là tự tạo tài khoản. Mỗi người một tài khoản, đổi điện thoại không mất dữ liệu.</p></div>
     ${googleBtn()}
     <button class="btn block ghost" data-act="authMode" data-m="login">✉️ Đăng nhập bằng email</button>
     <p class="tiny center b">Chưa có tài khoản? <button class="link" data-act="authMode" data-m="register">Đăng ký bằng email</button></p>
     ${err()}
   </section>` : `<div class="note warn">Chưa kết nối được máy chủ đăng nhập. Kiểm tra mạng rồi tải lại trang.</div>`}
-  <button class="choice" data-act="demo"><span class="ic" style="background:var(--warn-soft)">🧪</span><span><b>Chơi thử hội mẫu</b><span class="tiny muted b">Chỉ để xem thử, <b>thoát ra là mất</b>. Muốn dùng thật: đăng nhập rồi bấm Lập hội mới</span></span></button>
+  <button class="choice" data-act="demo"><span class="ic" style="background:var(--warn-soft)">🧪</span><span class="grow"><b>Xem thử hội mẫu</b><span class="tiny muted" style="display:block">Không cần tài khoản. Bấm thử vote, chia tiền, công nợ. Dữ liệu mẫu, thoát ra là mất.</span></span></button>
+  ${guideLink()}
   <p class="foot"><button class="link" data-act="openLegal">Chính sách &amp; Điều khoản</button> · <a class="link" href="../">Giới thiệu Sport Share</a> · <a class="link" href="${FANPAGE}" target="_blank" rel="noopener">Fanpage</a></p>`;
 }
 
@@ -195,13 +195,24 @@ function vHome() {
   ${DEV.joins.length ? DEV.joins.map(j => `<div class="note">⏳ Đã xin vào <b>${esc(j.clubName)}</b>, chờ quản trị duyệt. <button class="link tiny" data-act="cancelJoin" data-cid="${esc(j.clubId)}">Hủy</button></div>`).join('') : ''}
   ${alerts.length ? `<section class="card stack" style="border-left:5px solid var(--brand)">${secH('Việc cần làm')}<div class="list">${alerts.map(([c, t, tab]) => `<button class="item" data-act="openClub" data-cid="${c.id}" data-t="${tab}"><span class="ava sm" style="--ac:color-mix(in srgb,${sportOf(c).c} 18%,var(--surface))">${sportOf(c).ic}</span><span class="tx"><b>${t}</b><span class="tiny muted b">${esc(c.name)}</span></span><span class="faint" style="font-size:22px">›</span></button>`).join('')}</div></section>` : ''}
   ${debts.length ? `<section class="card stack" style="border-left:5px solid var(--bad)">${secH('Cần thanh toán', `<b class="num bad-t">${vnd(myDebt)}</b>`)}<div class="list">${debts.map(([c, d]) => `<button class="item" data-act="openClub" data-cid="${c.id}" data-t="debt"><span class="ava sm" style="--ac:color-mix(in srgb,${sportOf(c).c} 18%,var(--surface))">${sportOf(c).ic}</span><span class="tx"><b>${esc(c.name)}</b><span class="tiny muted b">${unpaidOf(c, myMid(c)).length} khoản · quét VietQR để trả</span></span><span class="amt bad-t">${vnd(d)}</span></button>`).join('')}</div></section>` : ''}
-  ${secH('Lịch sắp tới')}
+  ${!loading && !clubs.length ? firstRunBox() : homeLists(clubs, soon, loading)}
+  ${guideLink()}
+  <p class="foot"><button class="link" data-act="openLegal">Chính sách &amp; Điều khoản</button> · <a class="link" href="../">Giới thiệu Sport Share</a></p>`;
+}
+function firstRunBox() {
+  return `<section class="card stack hl">
+    <div class="stack" style="gap:2px"><div class="eyebrow">Bước đầu tiên</div><h2 class="h2 disp">Bạn muốn làm gì?</h2></div>
+    <button class="choice" data-act="startReg"><span class="ic" style="background:var(--brand);color:#fff">⚡</span><span class="grow"><b>Tôi là trưởng nhóm</b><span class="tiny muted" style="display:block">Lập hội mới trong 1 phút, rồi gửi link mời cả hội.</span></span></button>
+    <button class="choice" data-act="joinSheet"><span class="ic" style="background:var(--sky-soft)">📨</span><span class="grow"><b>Tôi được mời vào hội</b><span class="tiny muted" style="display:block">Bấm link mời trưởng nhóm gửi trong nhóm Zalo, hoặc dán link vào đây.</span></span></button>
+    <button class="choice" data-act="demo"><span class="ic" style="background:var(--warn-soft)">🧪</span><span class="grow"><b>Xem thử hội mẫu</b><span class="tiny muted" style="display:block">Bấm thử vote, chia tiền trước khi lập hội thật.</span></span></button>
+  </section>`;
+}
+function homeLists(clubs, soon, loading) {
+  return `  ${secH('Lịch sắp tới')}
   ${loading ? `<section class="card">${empty('⏳', 'Đang tải lịch của bạn…')}</section>` : soon.length ? soon.slice(0, 10).map(([c, s]) => `<div class="stack" style="gap:6px"><span class="tiny b muted">${sportOf(c).ic} ${esc(c.name)}</span>${sessCard(c, s, canAdmin(c) ? 'openSessionOf' : 'viewSession')}${myMid(c) && s.status === 'open' ? rsvpBtns(s, myMid(c), c) : ''}</div>`).join('') : `<section class="card">${empty('🗓️', clubs.length ? 'Chưa có buổi nào trong 14 ngày tới.' : 'Chưa có lịch. Lập hội hoặc nhờ quản trị gửi link mời nhé!')}</section>`}
   ${secH('Hội của tôi', `<span class="pill">${clubs.length}</span>`)}
   ${clubs.length ? `<div class="stack">${clubs.map(c => { const s = sportOf(c), r = role(c); return `<button class="choice" data-act="openClub" data-cid="${c.id}"><span class="ic" style="background:color-mix(in srgb,${s.c} 18%,var(--surface))">${s.ic}</span><span class="grow"><b class="ellip">${esc(c.name)}</b><span class="tiny muted b">${esc(s.name)} · ${activeMembers(c).length} hội viên${isCloud(c) ? '' : ' · 📱 trên máy này'}${c.demo ? ' · hội mẫu' : ''}</span><span class="row wrap" style="gap:6px;margin-top:4px">${roleP(r)}</span></span></button>`; }).join('')}</div>` : (loading ? '' : `<section class="card">${empty('🏟️', 'Bạn chưa ở trong hội nào.')}</section>`)}
-  <div class="grid2"><button class="btn" data-act="startReg">⚡ Lập hội mới</button><button class="btn ghost" data-act="joinSheet">🔗 Có link mời?</button></div>
-  ${guideLink()}
-  <p class="foot"><button class="link" data-act="openLegal">Chính sách &amp; Điều khoản</button> · <a class="link" href="../">Giới thiệu Sport Share</a></p>`;
+  <div class="grid2"><button class="btn" data-act="startReg">⚡ Lập hội mới</button><button class="btn ghost" data-act="joinSheet">🔗 Có link mời?</button></div>`;
 }
 function joinSheet() {
   return `<form class="stack" data-form="joinLink"><h2 class="h2 disp">🔗 Vào hội bằng link mời</h2>
@@ -417,28 +428,33 @@ function vAHome(c) {
   const monthCost = monthS.reduce((a, s) => a + sessCost(s), 0);
   const { list } = rankList(c, 'month');
   const nM = activeMembers(c).length, linked = c.members.filter(m => m.uid).length;
-  const steps = [[nM >= 2, `👥 Thêm hội viên${nM ? ` (đã có ${nM})` : ''}`, 'memberSheet', '', '＋ Thêm']];
-  if (isCloud(c)) steps.push([linked >= 2, `📨 Mời hội viên vào app${linked ? ` (${linked} đã vào)` : ''}`, 'atab', 'members', 'Mời']);
-  steps.push([bankReady(c.bank), '🏦 Tài khoản nhận tiền VietQR', 'atab', 'settings', 'Nhập'], [c.sessions.length > 0, `📅 Tạo ${sp.unit} đầu tiên`, 'newSession', '', 'Tạo']);
+  // bước khởi đầu: [xong?, tiêu đề, giải thích, hành động, tab, nút]
+  const steps = [[nM >= 2, `Thêm tên hội viên${nM ? ` (đang có ${nM})` : ''}`, 'Để điểm danh và chia tiền. Chưa cần mọi người cài app.', 'memberSheet', '', '＋ Thêm']];
+  if (isCloud(c)) steps.push([linked >= 2, `Mời hội viên vào app${linked > 1 ? ` (${linked - 1} người đã vào)` : ''}`, 'Gửi 1 link vào nhóm Zalo để mọi người tự vote, tự xem nợ. Có thể làm sau.', 'atab', 'members', 'Mời']);
+  steps.push([bankReady(c.bank), 'Nhập tài khoản nhận tiền', 'Để mỗi người có mã VietQR đúng số tiền khi trả.', 'atab', 'settings', 'Nhập'],
+    [c.sessions.length > 0, `Tạo ${sp.unit} đầu tiên`, `Gửi lời mời vote, điểm danh, nhập chi phí rồi chốt tiền.`, 'newSession', '', 'Tạo']);
   const showSetup = !c.setupDone && steps.some(x => !x[0]);
-  const fresh = showSetup ? `<section class="card hl stack"><div class="row"><span class="ava lg" style="--ac:var(--volt)">🎉</span><div class="grow"><b class="h3">Bắt đầu với hội của bạn</b><p class="tiny muted b">${steps.filter(x => x[0]).length}/${steps.length} bước</p></div></div>
-    <div class="list">${steps.map(([done, t, act, tab, btn]) => `<div class="item"><span class="ava sm" style="--ac:${done ? 'var(--ok-soft)' : 'var(--surface-2)'}">${done ? '✅' : '⬜'}</span><b class="tx" style="${done ? 'opacity:.6' : ''}">${t}</b><button class="btn xs ${done ? 'ghost' : ''}" data-act="${act}" ${tab ? `data-t="${tab}"` : ''}>${done && act === 'memberSheet' ? '＋ Thêm nữa' : btn}</button></div>`).join('')}</div>
-    <button class="btn sm ghost" data-act="dismissFresh">Ẩn khung này</button></section>` : '';
+  const nextI = steps.findIndex(x => !x[0]);
+  const fresh = showSetup ? `<section class="card hl stack">
+    <div class="row between"><div><div class="eyebrow">Khởi động hội · ${steps.filter(x => x[0]).length}/${steps.length}</div><b class="h3">Làm lần lượt ${steps.length} bước</b></div><div class="prog" aria-hidden="true"><i style="width:${Math.round(steps.filter(x => x[0]).length / steps.length * 100)}%"></i></div></div>
+    <div class="list">${steps.map(([done, t, hint, act, tab, btn], k) => `<div class="item setup ${k === nextI ? 'now' : ''}"><span class="sn ${done ? 'ok' : ''}">${done ? '✓' : k + 1}</span><span class="tx"><b style="${done ? 'opacity:.55' : ''}">${t}</b>${!done ? `<span class="tiny muted b">${hint}</span>` : ''}</span>${done ? (act === 'memberSheet' ? `<button class="btn xs ghost" data-act="memberSheet">＋ Thêm</button>` : '') : `<button class="btn xs ${k === nextI ? '' : 'ghost'}" data-act="${act}" ${tab ? `data-t="${tab}"` : ''}>${btn}</button>`}</div>`).join('')}</div>
+    <button class="link tiny" style="align-self:center" data-act="dismissFresh">Ẩn khung này, tôi tự làm</button></section>` : '';
+  const hasData = settledSessions(c).length || c.charges.length || (c.fund || []).length;
   const reported = new Set(c.charges.filter(x => !x.paid && x.reportedAt).map(x => x.mid)).size;
   const bk = needBackup(c) ? `<div class="note warn stack" style="gap:8px"><span>💾 <b>${Math.floor((Date.now() - lastBackup(c)) / 864e5)} ngày</b> chưa tải file sao lưu. Dữ liệu trên đám mây vẫn an toàn, nhưng nếu ai đó xóa nhầm buổi hay công nợ thì file sao lưu là cách duy nhất để xem lại.</span><div class="row wrap"><button class="btn sm ok" data-act="exportData">⬇️ Tải file sao lưu</button><button class="btn sm ghost" data-act="snoozeBackup" data-cid="${c.id}">Để sau</button></div></div>` : '';
   return `${fresh}${bk}
   ${(c.requests || []).length ? `<button class="note ok" style="text-align:left" data-act="atab" data-t="members">📨 <b>${c.requests.length}</b> người xin vào hội. Chạm để duyệt.</button>` : ''}
   ${reported ? `<button class="note ok" style="text-align:left" data-act="atab" data-t="money">💸 <b>${reported}</b> người báo đã chuyển khoản. Chạm để xác nhận.</button>` : ''}
-  <div class="grid2">
+  ${showSetup ? '' : `<div class="grid2">
     <button class="btn" data-act="newSession">＋ Tạo ${sp.unit}</button>
     <button class="btn volt" data-act="chargeSheet" data-k="monthly">💰 Thu quỹ tháng</button>
     <button class="btn navy sm" data-act="memberSheet">👥 Thêm hội viên</button>
     ${isCloud(c) ? '<button class="btn ghost sm" data-act="groupInvite">📨 Link mời vào hội</button>' : '<button class="btn ghost sm" data-act="shareLink">🔗 Link xem nhanh</button>'}
-  </div>
+  </div>`}
   ${waiting.length ? `<div class="note warn">⏳ Có <b>${waiting.length}</b> ${sp.unit} đã qua nhưng chưa chốt tiền. <button class="link" data-act="openSession" data-sid="${waiting[0].id}">Chốt ngay</button></div>` : ''}
   ${secH(`${cap1(sp.unit)} tiếp theo`, `<button class="link tiny" data-act="atab" data-t="sessions">Xem tất cả</button>`)}
   ${nx ? sessCard(c, nx) : `<section class="card">${empty('🗓️', `Chưa có ${sp.unit} nào sắp tới.`)}<button class="btn block sm" data-act="newSession">＋ Tạo ${sp.unit}${c.schedule.days.length ? ' theo lịch cố định' : ''}</button></section>`}
-  <div class="kpis">
+  ${hasData ? `<div class="kpis">
     <div class="kpi"><div class="k">${cap1(sp.unit)} tháng ${fmtMonth(mk).slice(0, 2)}</div><div class="v">${monthS.length}</div><div class="d">Chi phí ${vnd(monthCost)}</div></div>
     <div class="kpi"><div class="k">Chưa thu</div><div class="v bad-t">${vndShort(totalDebt(c))}</div><div class="d">${debtors.length} người còn nợ</div></div>
     <div class="kpi"><div class="k">Quỹ hội</div><div class="v ok-t">${vndShort(fundBalance(c))}</div><div class="d">Thu chi trong tab Thu chi</div></div>
@@ -449,8 +465,7 @@ function vAHome(c) {
   </section>
   <section class="card stack">${secH('Chăm chỉ tháng này')}
     ${list.filter(x => x.n).length ? `<div>${list.filter(x => x.n).slice(0, 5).map(({ m, n }, i) => `<div class="rank"><span class="no">${i + 1}</span>${ava(m, 'sm')}<b class="grow ellip">${esc(m.name)}</b><span class="pill sport">${n} ${sp.unit}</span></div>`).join('')}</div>` : empty('🏁', `Chưa có ${sp.unit} nào được chốt trong tháng.`)}
-  </section>
-  ${donateBlock()}`;
+  </section>` : `<p class="tiny muted b center">Công nợ, quỹ hội và bảng chăm chỉ sẽ hiện ở đây sau ${sp.unit} đầu tiên được chốt tiền.</p>`}`;
 }
 
 function vASessions(c) {
@@ -464,6 +479,16 @@ function vASessions(c) {
   ${list.length ? `<div class="stack">${list.slice(0, 80).map(s => sessCard(c, s)).join('')}</div>` : `<section class="card">${empty(sp.ic, `Chưa có ${sp.unit} nào ở đây.`)}</section>`}`;
 }
 
+function sessSteps(s, vt, total, sp) {
+  const heads = s.attendees.length + (s.guests || []).length;
+  const st = [['Vote', vt.going.length + vt.no.length > 0], ['Điểm danh', heads > 0], ['Chi phí', total > 0], ['Chốt tiền', false]];
+  const cur = st.findIndex(x => !x[1]);
+  const hint = ['Bấm <b>Chép lời mời vote</b> gửi vào nhóm Zalo để mọi người vote đi/không. Có thể bỏ qua nếu đã biết ai đi.',
+    'Đến sân rồi thì tích tên người có mặt (hoặc bấm <b>Điểm danh theo vote</b>).',
+    'Nhập tiền sân, cầu, nước… App tự chia đều cho người có mặt.',
+    'Kiểm tra số tiền mỗi người rồi bấm <b>Chốt ${sp.unit} & tạo công nợ</b> ở cuối trang để ghi công nợ và gửi mã QR.'][cur];
+  return `<section class="card stack" style="gap:10px"><div class="steps">${st.map(([t, d], k) => `<span class="${d ? 'ok' : k === cur ? 'now' : ''}"><i>${d ? '✓' : k + 1}</i>${t}</span>`).join('')}</div><p class="tiny muted b" style="margin:0">👉 ${hint}</p></section>`;
+}
 function vSession() {
   const c = club(); if (!c || !canAdmin(c)) return vHome();
   const s = c.sessions.find(x => x.id === UI.sid); if (!s) return vAdmin(c);
@@ -483,6 +508,7 @@ function vSession() {
     <div class="row wrap">${open ? `<button class="btn xs ghost" data-act="editSession">✏️ Sửa thông tin</button>` : ''}<button class="btn xs ghost" data-act="copyAnnounce">📋 Chép thông báo</button>${open && s.date >= dayKey() ? `<button class="btn xs ghost" data-act="calSheet" data-cid="${c.id}" data-sid="${s.id}">📅 Thêm vào lịch</button>` : ''}</div>
   </section>
 
+  ${open ? sessSteps(s, vt, total, sp) : ''}
   ${open ? voteSection(c, s) : ''}
 
   <section class="card stack">
