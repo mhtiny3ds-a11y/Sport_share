@@ -240,7 +240,6 @@ footer a:hover{color:var(--brand)}
 .reveal.in{opacity:1;transform:none}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Sport Share","url":"https://sportshare.pro.vn/","logo":"https://sportshare.pro.vn/icon.svg","sameAs":["https://www.facebook.com/sportsharepro/"]}</script>
-<script src="pixel.js?v=5" defer></script>
 </head>
 <body>
 
@@ -463,9 +462,9 @@ footer a:hover{color:var(--brand)}
     <div class="sh reveal"><span class="eyebrow o"><span>Hỏi đáp</span></span><h2 class="disp">Câu hỏi thường gặp</h2></div>
     <div class="faq">
       <details class="reveal"><summary>Sport Share có mất phí không?</summary><p>Không. Sport Share miễn phí hoàn toàn, không quảng cáo, không có gói trả phí.</p></details>
-      <details class="reveal"><summary>Dữ liệu của hội được lưu ở đâu? Ai xem được?</summary><p>Khi đăng nhập, dữ liệu hội lưu trên Google Firebase để mọi thành viên dùng chung trên điện thoại của mình. Chỉ thành viên mới xem được hội; hội viên chỉ thấy công nợ của chính mình, quản trị thấy cả hội và sổ quỹ. Đổi điện thoại chỉ cần đăng nhập lại; quản trị được nhắc tải file sao lưu mỗi 30 ngày để phòng xóa nhầm. Muốn bấm thử trước khi đăng ký thì chọn “Xem hội mẫu”.</p></details>
+      <details class="reveal"><summary>Dữ liệu của hội được lưu ở đâu? Ai xem được?</summary><p>Khi đăng nhập, dữ liệu hội lưu trên Google Firebase (máy chủ Singapore) để mọi thành viên dùng chung trên điện thoại của mình. Chỉ thành viên mới xem được hội; hội viên chỉ thấy công nợ của chính mình, quản trị thấy cả hội và sổ quỹ. Đổi điện thoại chỉ cần đăng nhập lại; quản trị được nhắc tải file sao lưu mỗi 30 ngày để phòng xóa nhầm. Muốn bấm thử trước khi đăng ký thì chọn “Xem hội mẫu”. Sport Share không thu thập số điện thoại, không dùng công cụ theo dõi quảng cáo; bạn tự xóa được tài khoản và dữ liệu trong mục Tài khoản.</p></details>
       <details class="reveal"><summary>Hội viên vào hội bằng cách nào?</summary><p>Quản trị gửi <b>link mời chung</b> vào nhóm Zalo (mỗi người bấm link, đăng nhập, quản trị duyệt) hoặc <b>link mời riêng</b> cho từng người (vào ngay với đúng tên trong danh sách, giữ nguyên lịch sử buổi chơi và công nợ).</p></details>
-      <details class="reveal"><summary>VietQR có an toàn không? App có giữ tiền không?</summary><p>Mã QR được tạo ngay trên máy theo chuẩn Napas 247 với tài khoản do quản trị nhập. Tiền chuyển thẳng từ ngân hàng của hội viên tới tài khoản đó; Sport Share không nhận, không giữ, không lưu thông tin thanh toán.</p></details>
+      <details class="reveal"><summary>VietQR có an toàn không? App có giữ tiền không?</summary><p>Mã QR được tạo ngay trên máy theo chuẩn Napas 247 với tài khoản do quản trị nhập. Tiền chuyển thẳng từ ngân hàng của hội viên tới tài khoản đó; Sport Share không nhận, không giữ tiền, không lưu thông tin thẻ hay giao dịch.</p></details>
       <details class="reveal"><summary>Dùng cho môn nào cũng được?</summary><p>Có 13 môn sẵn: cầu lông, bóng đá, pickleball, tennis, bóng bàn, bóng chuyền, bóng rổ, chạy bộ, đạp xe, bơi lội, gym, golf, cờ. Chọn “Môn khác” để tự đặt tên môn.</p></details>
       <details class="reveal"><summary>Một người tham gia nhiều hội được không?</summary><p>Được. Một tài khoản có thể là hội viên của hội này và quản trị của hội khác. Trang “Của tôi” gộp lịch, vote và công nợ của mọi hội.</p></details>
     </div>
@@ -502,7 +501,6 @@ footer a:hover{color:var(--brand)}
   // Link cũ (trước khi app chuyển vào /app/): link xem nhanh #s=… và đường dẫn nhanh → chuyển sang app
   if (/^#(s=|register$|demo$|admin$|members$|legal$)/.test(location.hash)) { location.replace(base + location.hash); return; }
   document.querySelectorAll('[data-app]').forEach(function (a) { a.href = base + a.getAttribute('data-app'); });
-  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-app]'); if (!a || !window.SSPixel) return; var k = a.getAttribute('data-app'); if (k === '#demo') SSPixel.track('ViewContent', { content_name: 'demo' }); else if (k === '#legal') return; else SSPixel.track('Lead', { content_name: k === '#register' ? 'register' : 'open_app' }); });
 
   var S = [['🏸','Cầu lông','#0FA37F','Ghép cặp'],['⚽','Bóng đá','#16A34A','Chia đội'],['🥎','Pickleball','#D97706','Ghép cặp'],['🎾','Tennis','#65A30D','Ghép cặp'],['🏓','Bóng bàn','#DC2626','Ghép cặp'],['🏐','Bóng chuyền','#2563EB','Chia đội'],['🏀','Bóng rổ','#EA580C','Chia đội'],['🏃','Chạy bộ','#E11D48','Chia nhóm'],['🚴','Đạp xe','#0891B2','Chia nhóm'],['🏊','Bơi lội','#0284C7','Chia nhóm'],['🏋️','Gym','#7C3AED','Chia nhóm'],['⛳','Golf','#15803D','Chia nhóm'],['♟️','Cờ','#475569','Ghép cặp'],['🏅','Môn khác','#FF5A1F','Tự đặt tên']];
   var g = document.getElementById('sportsGrid');

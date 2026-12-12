@@ -208,15 +208,33 @@ const ACT = {
   authMode: el => go('auth', { authMode: el.dataset.m }),
   googleSignIn: async () => {
     if (!CLOUD) return;
+    if (!agreed()) { UI.err = 'Vui lòng tích ô đồng ý Chính sách quyền riêng tư trước khi đăng nhập bằng Google.'; return render(); }
     if (inAppName()) { UI.err = `${inAppName()} không cho đăng nhập Google. Mở Sport Share bằng ${isIOS() ? 'Safari' : 'Chrome'} (xem hướng dẫn phía trên), hoặc đăng nhập bằng email.`; return render(); }
     UI.busy = true; UI.err = ''; render();
-    try { const r = await CLOUD.google(); if (r && r.isNew) window.SSPixel && SSPixel.track('CompleteRegistration', { content_name: 'google' }); }
+    try { await CLOUD.google(); }
     catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code || '')) UI.err = authMsg(e); }
     UI.busy = false; render();
   },
-  consentReset: () => { if (window.SSPixel) { SSPixel.toggle(); render(); } },
+  askDelAccount: () => { UI.confirm = 'delAccount'; UI.err = ''; render(); },
+  doDelAccount: async () => {
+    const pwEl = $('#del-pw'); const pw = pwEl ? pwEl.value : '';
+    if (ME.provider === 'password' && !pw) { UI.err = 'Nhập mật khẩu để xác nhận.'; return render(); }
+    UI.busy = true; UI.err = ''; render();
+    try {
+      await CLOUD.reauth(pw);
+      if (!(await wipeMyData())) throw new Error('wipe');
+      await CLOUD.deleteMe();
+      try { localStorage.clear(); } catch (e) {}
+      DEV.clubId = null; DEV.joins = []; UI.confirm = null; UI.busy = false;
+      toast('Đã xóa tài khoản và dữ liệu của bạn.'); go('welcome');
+    } catch (e) {
+      UI.busy = false;
+      UI.err = /wrong-password|invalid-credential/.test(e.code || '') ? 'Mật khẩu chưa đúng.' : /popup-closed|cancelled-popup/.test(e.code || '') ? 'Bạn đã đóng cửa sổ xác nhận.' : e.message === 'wipe' ? 'Chưa xóa được dữ liệu hội, thử lại khi có mạng.' : 'Chưa xóa được: ' + (e.code || e.message);
+      render();
+    }
+  },
   signOut: async () => { DEV.clubId = null; DEV.joins = []; persistLocal(); if (CLOUD) await CLOUD.signOut(); toast('Đã đăng xuất.'); },
-  demo: async () => { window.SSPixel && SSPixel.track('ViewContent', { content_name: 'demo' }); const c = await seedDemo(); toast('Đang chơi thử hội mẫu: bạn là quản trị, đóng vai Minh Quân. Dữ liệu không được lưu.'); openClub(c.id); },
+  demo: async () => { const c = await seedDemo(); toast('Đang chơi thử hội mẫu: bạn là quản trị, đóng vai Minh Quân. Dữ liệu không được lưu.'); openClub(c.id); },
   exitDemo: () => { DEMO = null; DEV.clubId = null; persistLocal(); goHomeOrWelcome(); },
   snoozeBackup: el => { DEV.snooze[el.dataset.cid || DEV.clubId] = Date.now() + 3 * 864e5; persistLocal(); toast('Sẽ nhắc lại sau 3 ngày.'); },
 
@@ -235,7 +253,6 @@ const ACT = {
     const ok = await claimInvite(j.code, j.inv);
     UI.busy = false;
     if (!ok) { UI.err = 'Không vào được hội. Có thể link đã được người khác dùng, hãy nhờ quản trị gửi link mới.'; return render(); }
-    window.SSPixel && SSPixel.custom('JoinClub', { via: 'personal' });
     toast(`Chào mừng bạn đến ${j.inv.clubName}! 🎉`); waitClub(j.inv.clubId, () => openClub(j.inv.clubId));
   },
   uploadSheet: el => { const c = STORE.clubs[el.dataset.cid]; if (c) sheet(() => uploadSheet(c)); },
@@ -429,13 +446,13 @@ const FORMS = {
   async auth(v, f) {
     const m = f.dataset.m; UI.authEmail = (v.email || '').trim(); UI.authName = (v.name || '').trim();
     if (!UI.authEmail) { UI.err = 'Nhập email.'; return render(); }
+    if (m === 'register' && !agreed()) { UI.err = 'Vui lòng tích ô đồng ý Chính sách quyền riêng tư.'; return render(); }
     UI.busy = true; UI.err = ''; render();
     try {
       if (m === 'reset') { await CLOUD.resetPassword(UI.authEmail); UI.busy = false; toast('Đã gửi link đặt lại mật khẩu. Kiểm tra hộp thư (cả mục Spam).'); return go('auth', { authMode: 'login' }); }
       if (m === 'register') {
         if (!UI.authName) { UI.busy = false; UI.err = 'Nhập tên hiển thị.'; return render(); }
         const u = await CLOUD.emailSignUp(UI.authName, UI.authEmail, v.pass || '');
-        window.SSPixel && SSPixel.track('CompleteRegistration', { content_name: 'email' });
         if (ME && u && ME.uid === u.uid) { ME.name = u.name; }
       } else await CLOUD.emailSignIn(UI.authEmail, v.pass || '');
     } catch (e) { UI.err = authMsg(e); }
@@ -452,7 +469,7 @@ const FORMS = {
     const j = UI.join; if (!j || !j.inv) return;
     UI.busy = true; render();
     const ok = await requestJoin(j.code, j.inv, (v.name || '').trim());
-    UI.busy = false; if (ok) window.SSPixel && SSPixel.custom('JoinClub', { via: 'group' });
+    UI.busy = false;
     if (ok) UI.join = { ...j, state: 'sent' }; else UI.err = 'Chưa gửi được yêu cầu. Link có thể đã hết hiệu lực.';
   },
   async myName(v) {
@@ -479,7 +496,6 @@ const FORMS = {
     UI.busy = true; render();
     const id = await createCloudClub(fields, !!v.withMe);
     UI.busy = false; if (!id) { UI.err = 'Chưa lập được hội. Kiểm tra mạng rồi thử lại.'; return render(); }
-    window.SSPixel && SSPixel.custom('CreateClub', { sport: r.sport });
     toast(`Đã lập hội ${r.name}! 🎉`);
     waitClub(id, () => openClub(id));
   },
@@ -521,14 +537,14 @@ const FORMS = {
     const names = [...new Set(String(v.names || '').split(/[\n,;]+/).map(x => x.replace(/^\s*[\d.)\-•*]+\s*/, '').trim()).filter(Boolean))].slice(0, 200);
     if (!names.length) { UI.err = 'Dán ít nhất một tên, mỗi dòng một người.'; return render(); }
     const fresh = names.filter(n => !have.has(noTone(n).toLowerCase()));
-    fresh.forEach((name, i) => c.members.push({ id: uid('m_'), name: name.slice(0, 40), phone: '', level: 3, avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)], active: true, joinedAt: Date.now() + i }));
+    fresh.forEach((name, i) => c.members.push({ id: uid('m_'), name: name.slice(0, 40), level: 3, avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)], active: true, joinedAt: Date.now() + i }));
     UI.sheet = null; UI.err = ''; save();
     toast(`Đã thêm ${fresh.length} hội viên${names.length > fresh.length ? `, bỏ qua ${names.length - fresh.length} tên đã có` : ''}.`);
   },
   member(v, f, sub) {
     const c = club(); const id = f.dataset.mid; const name = (v.name || '').trim().slice(0, 40);
     if (!name) { UI.err = 'Nhập tên hội viên.'; return render(); }
-    const data = { name, phone: (v.phone || '').trim(), level: Number(v.level) || 3, avatar: v.avatar || '🙂' };
+    const data = { name, level: Number(v.level) || 3, avatar: v.avatar || '🙂' };
     if (id) { Object.assign(memberOf(c, id), data); toast('Đã lưu.'); }
     else {
       c.members.push({ id: uid('m_'), ...data, active: true, joinedAt: Date.now() });
@@ -553,8 +569,12 @@ const FORMS = {
   },
 };
 
+/* Meta Pixel đã gỡ: xóa cookie và lựa chọn cũ còn sót trên máy */
+try { ['_fbp', '_fbc'].forEach(k => { document.cookie = k + '=; Max-Age=0; path=/'; document.cookie = k + '=; Max-Age=0; path=/; domain=.' + location.hostname.replace(/^www\./, ''); }); localStorage.removeItem('sportshare.consent.v1'); } catch (e) {}
+
 /* ---------- thay đổi tại chỗ (data-chg) ---------- */
 const CHG = {
+  agree: el => { try { if (el.checked) localStorage.setItem(AGREE_KEY, String(Date.now())); else localStorage.removeItem(AGREE_KEY); } catch (e) {} UI.agree = el.checked; UI.err = ''; },
   regSportName: el => { UI.reg.sportName = el.value; },
   checkChip: el => el.closest('label').classList.toggle('on', el.checked),
   radioChip: el => el.closest('form').querySelectorAll(`input[name="${el.name}"]`).forEach(i => i.closest('label').classList.toggle('on', i.checked)),

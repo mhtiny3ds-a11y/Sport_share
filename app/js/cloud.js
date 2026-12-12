@@ -39,6 +39,13 @@ else {
       async resetPassword(email) { await F.sendPasswordResetEmail(auth, email); },
       async setName(name) { if (auth.currentUser) await F.updateProfile(auth.currentUser, { displayName: name }); return userOf(auth.currentUser); },
       async signOut() { await F.signOut(auth); },
+      // xóa tài khoản: đăng nhập lại để xác nhận (Google: cửa sổ chọn tài khoản; email: mật khẩu)
+      async reauth(pw) {
+        const u = auth.currentUser; if (!u) throw new Error('no-user');
+        if ((u.providerData[0] || {}).providerId === 'password') await F.reauthenticateWithCredential(u, F.EmailAuthProvider.credential(u.email, pw || ''));
+        else await F.reauthenticateWithPopup(u, new F.GoogleAuthProvider());
+      },
+      async deleteMe() { await F.deleteUser(auth.currentUser); },
       newId: () => F.doc(F.collection(db, '_')).id,
       async get(path) { const s = await F.getDoc(ref(path)); return s.exists() ? s.data() : null; },
       watchClubs(uid, cb, err) {

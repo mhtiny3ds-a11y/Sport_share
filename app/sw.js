@@ -1,6 +1,6 @@
 /* Sport Share service worker: lưu sẵn vỏ ứng dụng để mở được khi mất mạng. */
-const CACHE = 'sportshare-app-v15';
-const SHELL = ['./', 'index.html', 'css/app.css?v=14', 'js/firebase-config.js?v=14', 'js/qrcode.js?v=14', 'js/core.js?v=14', 'js/store.js?v=14', 'js/views.js?v=14', 'js/app.js?v=14', 'js/cloud.js?v=14', 'vendor/firebase.js', 'manifest.webmanifest', 'icon.svg', 'favicon.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+const CACHE = 'sportshare-app-v16';
+const SHELL = ['./', 'index.html', 'css/app.css?v=16', 'js/firebase-config.js?v=16', 'js/qrcode.js?v=16', 'js/core.js?v=16', 'js/store.js?v=16', 'js/views.js?v=16', 'js/app.js?v=16', 'js/cloud.js?v=16', 'vendor/firebase.js', 'manifest.webmanifest', 'icon.svg', 'favicon.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/be-vietnam-pro-vietnamese-400-normal.woff2', 'fonts/be-vietnam-pro-vietnamese-600-normal.woff2', 'fonts/be-vietnam-pro-vietnamese-700-normal.woff2', 'fonts/be-vietnam-pro-vietnamese-800-normal.woff2',
   'fonts/be-vietnam-pro-latin-400-normal.woff2', 'fonts/be-vietnam-pro-latin-600-normal.woff2', 'fonts/be-vietnam-pro-latin-700-normal.woff2', 'fonts/be-vietnam-pro-latin-800-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

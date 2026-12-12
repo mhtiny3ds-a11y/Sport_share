@@ -45,6 +45,9 @@ const err = () => UI.err ? `<p class="err" role="alert">${esc(UI.err)}</p>` : ''
 const meAva = (cls = '') => ME && ME.photo ? `<span class="ava ${cls}" style="background:url('${esc(ME.photo)}') center/cover"></span>` : `<span class="ava ${cls}" style="--ac:var(--volt);color:var(--navy);font-weight:800">${esc(initials((ME && ME.name) || 'Bạn').slice(0, 2) || '🙂')}</span>`;
 const roleP = r => r ? `<span class="pill ${r === 'member' ? 'sky' : 'volt'}">${r === 'member' ? '🏃' : '🛡️'} ${roleLabel(r)}</span>` : '';
 const guideLink = () => `<a class="guide" href="../huong-dan-su-dung.pdf?v=4" target="_blank" rel="noopener"><span class="gi" aria-hidden="true">📘</span><span class="grow"><span class="gt">Hướng dẫn sử dụng</span><span class="gs">Đọc trước khi dùng · PDF có hình minh họa</span></span><span class="go"><span class="gol">Mở PDF </span>↗</span></a>`;
+const AGREE_KEY = 'sportshare.agree.v1';
+const agreed = () => { if (UI.agree) return true; try { return !!localStorage.getItem(AGREE_KEY); } catch (e) { return false; } };
+const agreeBox = () => `<label class="agree tiny"><input type="checkbox" data-chg="agree" ${agreed() ? 'checked' : ''}><span>Tôi đồng ý <button type="button" class="link" data-act="openLegal">Chính sách quyền riêng tư</button>: tên, email và dữ liệu hội được lưu trên Google Firebase (máy chủ Singapore) để dùng chung trong hội.</span></label>`;
 const googleBtn = (label = 'Tiếp tục với Google') => `<button class="btn block gbtn" data-act="googleSignIn" ${UI.busy ? 'disabled' : ''}><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>${label}</button>`;
 
 /* Trình duyệt trong app (Zalo, Facebook, Messenger…): hay xóa đăng nhập khi thoát và bị Google chặn đăng nhập */
@@ -138,6 +141,7 @@ function vWelcome() {
   ${localClubs().length ? `<div class="note warn">📱 Máy này có <b>${localClubs().length} hội</b> từ bản cũ (${localClubs().map(c => esc(c.name)).join(', ')}). <b>Đăng nhập</b> để đưa lên đám mây, giữ nguyên lịch sử và công nợ.</div>` : ''}
   ${CLOUD ? `<section class="card stack">
     <div class="stack" style="gap:2px"><h1 class="h2 disp">Bắt đầu miễn phí</h1><p class="tiny muted b">Lần đầu dùng? Bấm <b>Tiếp tục với Google</b> là tự tạo tài khoản. Mỗi người một tài khoản, đổi điện thoại không mất dữ liệu.</p></div>
+    ${agreeBox()}
     ${googleBtn()}
     <button class="btn block ghost" data-act="authMode" data-m="login">✉️ Đăng nhập bằng email</button>
     <p class="tiny center b">Chưa có tài khoản? <button class="link" data-act="authMode" data-m="register">Đăng ký bằng email</button></p>
@@ -155,7 +159,7 @@ function vAuth() {
   return `${backBtn('goWelcome')}
   <div class="stack" style="gap:4px"><div class="eyebrow">Tài khoản Sport Share</div><h1 class="h1 disp">${title}</h1></div>
   ${inAppNote()}
-  ${m !== 'reset' ? `<section class="card stack">${googleBtn(m === 'register' ? 'Đăng ký nhanh với Google' : 'Tiếp tục với Google')}</section><div class="eyebrow center">hoặc dùng email</div>` : ''}
+  ${m !== 'reset' ? `<section class="card stack">${agreeBox()}${googleBtn(m === 'register' ? 'Đăng ký nhanh với Google' : 'Tiếp tục với Google')}</section><div class="eyebrow center">hoặc dùng email</div>` : ''}
   <form class="card stack" data-form="auth" data-m="${m}" autocomplete="on">
     ${m === 'register' ? `<div class="field"><label for="a-name">Tên hiển thị</label><input class="input" id="a-name" name="name" autocomplete="name" placeholder="VD: Minh Quân" value="${esc(UI.authName || '')}" required></div>` : ''}
     <div class="field"><label for="a-email">Email</label><input class="input" id="a-email" name="email" type="email" autocomplete="email" inputmode="email" value="${esc(UI.authEmail || '')}" required ${m === 'register' ? '' : 'autofocus'}></div>
@@ -234,10 +238,20 @@ function vAccount() {
   <section class="card stack">${secH('Giao diện')}<div class="chips">${[['auto', '🌓 Theo máy'], ['light', '☀️ Sáng'], ['dark', '🌙 Tối']].map(([k, t]) => `<button class="chip ${(DEV.theme || 'auto') === k ? 'on' : ''}" data-act="theme" data-k="${k}">${t}</button>`).join('')}</div></section>
   ${guideLink()}
   ${fanpageBox()}
-  ${window.SSPixel && SSPixel.enabled() ? `<section class="card row between wrap" style="gap:8px"><span class="tiny b">🍪 Cookie đo lường quảng cáo (Meta Pixel): <b>${SSPixel.on() ? 'đang bật' : 'đang tắt'}</b></span><button class="btn sm ghost" data-act="consentReset">${SSPixel.on() ? 'Tắt' : 'Bật'}</button></section>` : ''}
   ${donateBlock()}
   <div class="stack"><button class="btn block ghost" data-act="signOut">↩ Đăng xuất</button></div>
+  ${CLOUD && ME ? delAccountBlock() : ''}
   <p class="foot">Sport Share v${APP.ver}${CLOUD && CLOUD.emulator ? ' · môi trường thử nghiệm' : ''} · <button class="link" data-act="openLegal">Chính sách &amp; Điều khoản</button></p>`;
+}
+function delAccountBlock() {
+  const owned = Object.values(CL).filter(c => c._cloud && c.owner === ME.uid).map(c => c.name);
+  if (UI.confirm !== 'delAccount') return `<button class="link tiny" style="align-self:center;color:var(--bad)" data-act="askDelAccount">Xóa tài khoản và dữ liệu của tôi</button>`;
+  return `<section class="note warn stack" style="gap:10px;border-left:5px solid var(--bad)">
+    <b>Xóa vĩnh viễn tài khoản ${esc(ME.email || '')}?</b>
+    <span class="tiny b">• Tài khoản đăng nhập và email của bạn bị xóa khỏi Sport Share.<br>• Bạn rời mọi hội đang tham gia. Hội vẫn giữ tên và lịch sử chia tiền của bạn trong sổ hội.${owned.length ? `<br>• <b style="color:var(--bad)">Các hội bạn lập sẽ bị xóa cho cả hội: ${owned.map(esc).join(', ')}.</b> Nên tải file sao lưu trước.` : ''}<br>• Không khôi phục được.</span>
+    ${ME.provider === 'password' ? `<div class="field"><label for="del-pw">Nhập mật khẩu để xác nhận</label><input class="input" id="del-pw" type="password" autocomplete="current-password"></div>` : `<span class="tiny muted b">Bạn sẽ được yêu cầu chọn lại tài khoản Google để xác nhận.</span>`}
+    ${err()}
+    <div class="row"><button class="btn sm danger" data-act="doDelAccount" ${UI.busy ? 'disabled' : ''}>${UI.busy ? 'Đang xóa…' : 'Xóa vĩnh viễn'}</button><button class="btn sm ghost" data-act="cancelConfirm">Thôi</button></div></section>`;
 }
 function restoreBlock(withExport) {
   return `<div class="row wrap">${withExport ? '<button class="btn sm ok" data-act="exportData">⬇️ Tải file sao lưu</button>' : ''}<label class="btn sm ghost" for="importFile" style="cursor:pointer">⬆️ Khôi phục từ file</label><input type="file" id="importFile" accept="application/json,.json" hidden></div>
@@ -693,13 +707,12 @@ function vAMembers(c) {
   </section>`;
 }
 function memberSheet(c, m) {
-  const isNew = !m; m = m || { name: '', phone: '', avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)], level: 3, active: true };
+  const isNew = !m; m = m || { name: '', avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)], level: 3, active: true };
   const sel = UI.editAvatar || m.avatar;
   const admins = c.admins || [], isOwnerM = m.uid && m.uid === c.owner, isMe = isCloud(c) ? (ME && m.uid === ME.uid) : c.meMid === m.id;
   return `<form class="stack" data-form="member" data-mid="${isNew ? '' : m.id}">
     <h2 class="h2 disp">${isNew ? '＋ Thêm hội viên' : 'Hồ sơ hội viên'}</h2>
     <div class="field"><label for="m-name">Tên</label><input class="input" id="m-name" name="name" value="${esc(m.name)}" placeholder="VD: Minh Quân" required maxlength="40" ${isNew ? 'autofocus' : ''}></div>
-    <div class="field"><label for="m-phone">Điện thoại (không bắt buộc)</label><input class="input" id="m-phone" name="phone" inputmode="tel" value="${esc(m.phone || '')}"></div>
     <div class="field"><span class="lbl">Trình độ (dùng khi chia đội cân bằng)</span><div class="chips">${[1, 2, 3, 4, 5].map(l => `<label class="chip ${Number(m.level) === l ? 'on' : ''}" style="cursor:pointer"><input type="radio" name="level" value="${l}" ${Number(m.level) === l ? 'checked' : ''} hidden data-chg="radioChip">${'★'.repeat(l)}</label>`).join('')}</div></div>
     <div class="field"><span class="lbl">Ảnh đại diện</span><input type="hidden" name="avatar" value="${esc(sel)}"><div class="chips">${AVATARS.map(a => `<button type="button" class="chip ${sel === a ? 'on' : ''}" style="font-size:20px;padding:0 9px" data-act="pickAvatar" data-a="${a}">${a}</button>`).join('')}</div></div>
     ${err()}
@@ -791,13 +804,14 @@ function vLegal() {
   return `<div class="row"><button class="x" data-act="closeLegal" aria-label="Quay lại">←</button></div>
   <article class="card stack" style="font-weight:500">
     <h1 class="h2 disp">Chính sách quyền riêng tư</h1>
-    <p class="tiny muted">Cập nhật ngày 27/11/2026.</p>
-    ${h('1. Sport Share lưu những gì?')}<p>Tài khoản: tên hiển thị, email, ảnh đại diện Google (nếu đăng nhập bằng Google). Trong từng hội: tên hội, môn thể thao, lịch chơi, danh sách hội viên (tên, biểu tượng, trình độ, số điện thoại nếu quản trị nhập), vote đi / không đi, điểm danh, chi phí, công nợ, quỹ hội và tài khoản ngân hàng nhận tiền của hội.</p>
-    ${h('2. Dữ liệu nằm ở đâu?')}<p>Dữ liệu hội lưu trên Google Firebase (Cloud Firestore, máy chủ tại Singapore) để các thành viên dùng chung; đăng nhập do Firebase Authentication xử lý, Sport Share không thấy mật khẩu của bạn. Hội mẫu để chơi thử chỉ nằm trong trình duyệt và mất khi tải lại trang.</p>
-    ${h('3. Ai xem được gì?')}<p>Chỉ thành viên của hội mới xem được hội đó. Hội viên chỉ thấy công nợ của chính mình; quản trị viên thấy công nợ cả hội và sổ quỹ. Hội viên chỉ tự vote, tự sửa tên/biểu tượng và báo đã chuyển khoản cho chính mình. Link mời và link xem nhanh: ai có link đều mở được, vì vậy chỉ gửi trong nhóm của hội.</p>
-    ${h('4. Không quảng cáo, không bán dữ liệu, cookie đo lường')}<p>Ứng dụng không hiển thị quảng cáo. Sport Share không bán dữ liệu. Để đo hiệu quả quảng cáo của Sport Share trên Facebook/Instagram, trang web có thể dùng <b>Meta Pixel</b>: Pixel ghi nhận lượt xem trang và các thao tác như tạo tài khoản, lập hội, vào hội (không gửi tên, email, số điện thoại hay dữ liệu hội). Bạn có thể tắt bất cứ lúc nào trong <b>Tài khoản → Cookie đo lường quảng cáo</b>.</p>
-    ${h('5. Xóa dữ liệu')}<p>Hội viên có thể rời hội bất cứ lúc nào. Người lập hội xóa được toàn bộ hội. Quản trị viên nên tải file sao lưu định kỳ (app nhắc mỗi 30 ngày) để phòng xóa nhầm. Muốn xóa tài khoản, hãy liên hệ qua trang dự án bên dưới.</p>
-    ${h('6. Thanh toán và ủng hộ')}<p>Chuyển khoản diễn ra trong ứng dụng ngân hàng của bạn. Sport Share không nhận, không giữ và không lưu thông tin thanh toán nào.</p>
+    <p class="tiny muted">Cập nhật ngày 12/12/2026, theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.</p>
+    ${h('1. Sport Share lưu những gì, để làm gì?')}<p><b>Tài khoản:</b> tên hiển thị, email, ảnh đại diện Google (nếu đăng nhập bằng Google), dùng để đăng nhập và cho hội nhận ra bạn.<br><b>Trong từng hội:</b> tên hội, môn, lịch chơi, danh sách hội viên (tên, biểu tượng, trình độ), vote đi / không đi, điểm danh, chi phí, công nợ, quỹ hội, dùng để tổ chức buổi chơi và chia tiền.<br><b>Tài khoản nhận tiền của hội</b> (ngân hàng, số tài khoản, tên chủ tài khoản) do quản trị viên tự nhập, chỉ dùng để tạo mã VietQR cho hội viên chuyển khoản.<br>Sport Share <b>không</b> thu thập số điện thoại, địa chỉ, giấy tờ tùy thân, vị trí, và không dùng công cụ theo dõi quảng cáo (như Meta Pixel).</p>
+    ${h('2. Căn cứ xử lý')}<p>Bạn đồng ý khi tích ô đồng ý lúc đăng nhập hoặc đăng ký. Quản trị viên thêm tên hội viên vào sổ hội để chia tiền thay mặt hội; hội viên có thể yêu cầu quản trị viên sửa hoặc xóa tên mình.</p>
+    ${h('3. Dữ liệu nằm ở đâu?')}<p>Dữ liệu lưu trên Google Firebase (Cloud Firestore, máy chủ tại Singapore), tức là được chuyển ra ngoài lãnh thổ Việt Nam. Đăng nhập do Firebase Authentication xử lý, Sport Share không thấy mật khẩu của bạn. Kết nối luôn được mã hóa (HTTPS). Hội mẫu để chơi thử chỉ nằm trong trình duyệt.</p>
+    ${h('4. Ai xem được gì?')}<p>Chỉ thành viên của hội mới xem được hội đó. Hội viên chỉ thấy công nợ của chính mình; quản trị viên thấy công nợ cả hội và sổ quỹ. Link mời và link xem nhanh: ai có link đều mở được, vì vậy chỉ gửi trong nhóm của hội. Sport Share không bán, không cho thuê và không chia sẻ dữ liệu cho bên thứ ba nào khác ngoài Google Firebase.</p>
+    ${h('5. Quyền của bạn')}<p>Bạn có quyền xem, sửa tên hiển thị, rút lại sự đồng ý và xóa dữ liệu bất cứ lúc nào: <b>Tài khoản → Xóa tài khoản và dữ liệu của tôi</b>. Khi xóa: tài khoản và email bị xóa, bạn rời mọi hội; các hội bạn lập bị xóa toàn bộ; hội khác vẫn giữ tên và lịch sử chia tiền của bạn trong sổ hội (quản trị viên có thể xóa tên theo yêu cầu).</p>
+    ${h('6. Thời gian lưu')}<p>Dữ liệu được lưu đến khi bạn xóa tài khoản, quản trị viên xóa dữ liệu, hoặc người lập hội xóa hội.</p>
+    ${h('7. Thanh toán và ủng hộ')}<p>Chuyển khoản diễn ra trong ứng dụng ngân hàng của bạn. Sport Share không nhận, không giữ và không lưu thông tin thanh toán nào.</p>
   </article>
   <article class="card stack" style="font-weight:500">
     <h1 class="h2 disp">Điều khoản sử dụng</h1>
@@ -805,7 +819,7 @@ function vLegal() {
     ${h('2. Trách nhiệm của quản trị viên')}<p>Quản trị viên kiểm tra số liệu trước khi thông báo, chỉ mời đúng người vào hội và giữ thông tin tài khoản nhận tiền chính xác.</p>
     ${h('3. Ủng hộ')}<p>Mọi sự ủng hộ là hoàn toàn tự nguyện để duy trì và phát triển ứng dụng miễn phí, không đi kèm nghĩa vụ hay dịch vụ thương mại. Ủng hộ hay không, mọi người dùng đều có đầy đủ tính năng như nhau.</p>
     ${h('4. Giấy phép')}<p>Font Be Vietnam Pro dùng theo SIL Open Font License 1.1. Thư viện qrcode-generator (Kazuhiko Arase) và Firebase JS SDK theo giấy phép MIT / Apache 2.0. "QR Code" là nhãn hiệu của DENSO WAVE. VietQR là nhãn hiệu của Napas.</p>
-    ${h('5. Liên hệ')}<p>Góp ý, báo lỗi, yêu cầu xóa dữ liệu: nhắn <a class="link" href="${FANPAGE}" target="_blank" rel="noopener">Fanpage Sport Share</a> hoặc <span style="user-select:all">github.com/mhtiny3ds-a11y/Sport_share</span>.</p>
+    ${h('5. Liên hệ')}<p>Góp ý, báo lỗi, khiếu nại về dữ liệu cá nhân: nhắn <a class="link" href="${FANPAGE}" target="_blank" rel="noopener">Fanpage Sport Share</a> hoặc <span style="user-select:all">github.com/mhtiny3ds-a11y/Sport_share</span>.</p>
   </article>
   <button class="btn block ghost" data-act="closeLegal">← Quay lại</button>`;
 }

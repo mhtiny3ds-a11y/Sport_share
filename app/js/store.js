@@ -168,12 +168,15 @@ function watchSubs(c) {
     offs.push(CLOUD.watch(`${base}/${name}`, filter, docs => {
       const pre = `${base}/${name}/`;
       Object.keys(SH).forEach(p => { if (p.startsWith(pre)) delete SH[p]; });
+      const phones = [];
       c[name] = docs.map(({ id, data }) => {
         const x = { id, ...data };
+        if (name === 'members' && 'phone' in x) { delete x.phone; phones.push(id); } // không thu thập số điện thoại nữa
         if (name === 'sessions') normalizeSession(x);
         SH[pre + id] = JSON.stringify(itemData(x));
         return x;
       });
+      if (phones.length && admin) commitOps(phones.map(id => ({ t: 'update', p: pre + id, d: { phone: '__del' } })));
       if (name === 'members') c.members.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || (a.name || '').localeCompare(b.name || '', 'vi'));
       c._loaded[name] = true;
       scheduleRender();
@@ -280,6 +283,15 @@ async function leaveClub(c) {
   ops.push({ t: 'update', p: 'clubs/' + c.id, d });
   if (mid) ops.push({ t: 'update', p: `clubs/${c.id}/members/${mid}`, d: { uid: null, email: null } });
   return commitOps(ops);
+}
+// Xóa tài khoản: xóa các hội mình lập, rời các hội khác (gỡ email khỏi hồ sơ hội viên)
+async function wipeMyData() {
+  for (const c of Object.values(CL)) {
+    if (!c._cloud || !c._ready) continue;
+    const ok = c.owner === ME.uid ? await deleteCloudClub(c) : await leaveClub(c);
+    if (!ok) return false;
+  }
+  return true;
 }
 async function deleteCloudClub(c) {
   const ops = [];

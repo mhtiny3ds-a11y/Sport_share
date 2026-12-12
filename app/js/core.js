@@ -89,7 +89,7 @@ const lvStars = n => '★'.repeat(n || 0) + '☆'.repeat(5 - (n || 0));
 
 
 function normalizeClub(c) {
-  c.members ||= []; c.sessions ||= []; c.charges ||= []; c.fund ||= [];
+  c.members ||= []; c.members.forEach(m => { delete m.phone; }); c.sessions ||= []; c.charges ||= []; c.fund ||= [];
   c.bank ||= { bin: '', acct: '', holder: '' };
   c.settings ||= {}; c.settings.round ??= 1000; c.schedule ||= { days: [], time: '19:00', venue: '' }; c.schedule.days ||= [];
   return c;
@@ -210,7 +210,7 @@ async function seedDemo() {
   if (DEMO) return DEMO;
   const id = uid('club_');
   const names = [['Minh Quân', '🦅', 4, '1111'], ['Thu Lan', '🦊', 3, '2222'], ['Hoàng Nam', '🐯', 5], ['Bảo Ngọc', '🦄', 2], ['Đức Anh', '⚡', 4], ['Thanh Hà', '🐬', 3], ['Quốc Bảo', '🦁', 3], ['Mai Anh', '🌟', 2], ['Tuấn Kiệt', '🔥', 5], ['Phương Linh', '🍀', 1]];
-  const members = names.map(([name, avatar, level], i) => ({ id: 'm' + i + id.slice(-4), name, avatar, level, phone: '', active: true, joinedAt: Date.now() - 864e5 * 90 + i }));
+  const members = names.map(([name, avatar, level], i) => ({ id: 'm' + i + id.slice(-4), name, avatar, level, active: true, joinedAt: Date.now() - 864e5 * 90 + i }));
   const c = normalizeClub({
     id, demo: true, sport: 'badminton', name: 'CLB Cầu Lông Sấm Sét', area: 'Nhà thi đấu Quận 7', createdAt: Date.now(),
     owner: 'local', meMid: null,

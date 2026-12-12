@@ -319,3 +319,6 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .steps i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;background:var(--line)}
 .steps .ok i{background:var(--ok-soft);color:var(--ok)}.steps .now{color:inherit;font-weight:700}.steps .now i{background:var(--brand);color:#fff}
 .item.setup .tx b{white-space:normal}
+
+/* ô đồng ý chính sách */
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:600;line-height:1.45;color:var(--ink-2);cursor:pointer}.agree input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--brand)}.agree .link{font-size:inherit}
